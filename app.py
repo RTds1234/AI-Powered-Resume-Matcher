@@ -1,13 +1,32 @@
 import streamlit as st
 import fitz  # PyMuPDF
-import os
 import docx  # for DOCX support
-from sentence_transformers import SentenceTransformer, util
 import spacy
+from spacy.cli import download
+from sentence_transformers import SentenceTransformer, util
 
-# Load models
-nlp = spacy.load("en_core_web_sm")
-model = SentenceTransformer("all-MiniLM-L6-v2")
+# --- Page config must be the first Streamlit command ---
+st.set_page_config(page_title="AI Resume Matcher", layout="centered")
+
+
+# --- Load models (cached so they load only once) ---
+@st.cache_resource
+def load_nlp():
+    try:
+        return spacy.load("en_core_web_sm")
+    except OSError:
+        download("en_core_web_sm")
+        return spacy.load("en_core_web_sm")
+
+
+@st.cache_resource
+def load_model():
+    return SentenceTransformer("all-MiniLM-L6-v2")
+
+
+nlp = load_nlp()
+model = load_model()
+
 
 # --- Helper Functions ---
 def extract_text(file):
@@ -25,13 +44,14 @@ def extract_text(file):
     else:
         return ""
 
+
 def clean_text(text):
     doc = nlp(text.lower())
     tokens = [token.lemma_ for token in doc if not token.is_stop and not token.is_punct]
     return " ".join(tokens)
 
+
 # --- Streamlit UI ---
-st.set_page_config(page_title="AI Resume Matcher", layout="centered")
 st.title("🧠 AI Resume Matcher")
 st.write("Upload resumes and provide a job description to see how well each resume matches!")
 
@@ -39,7 +59,9 @@ st.write("Upload resumes and provide a job description to see how well each resu
 jd_text = st.text_area("📄 Paste Job Description Here", height=200)
 
 # Upload Resumes
-uploaded_resumes = st.file_uploader("📎 Upload Resume(s)", type=["pdf", "docx", "txt"], accept_multiple_files=True)
+uploaded_resumes = st.file_uploader(
+    "📎 Upload Resume(s)", type=["pdf", "docx", "txt"], accept_multiple_files=True
+)
 
 # Match Logic
 if st.button("🔍 Match Resumes") and jd_text and uploaded_resumes:
