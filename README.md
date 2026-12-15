@@ -1,7 +1,8 @@
 ### 🎥 Demo Video
 https://github.com/user-attachments/assets/ba970ceb-7967-4ff7-aec0-d2b0b31b8cf2
 
-
+### LIVE 
+https://ai-powered-resume-matcher-mhxrhuz5qr2bwkzru2dhjm.streamlit.app/
 
 # 🧠 AI-Powered Resume Matcher
 AI-Powered Resume Matcher using NLP &amp; Machine Learning. A Streamlit app that analyzes multiple resumes and compares them with a job description using Sentence-BERT embeddings, cosine similarity, and spaCy NLP preprocessing. Upload any PDF/DOCX/TXT resume and instantly get match scores with clean, interactive UI.
